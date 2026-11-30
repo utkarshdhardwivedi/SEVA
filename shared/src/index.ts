@@ -1,0 +1,14 @@
+export * from './types.js';
+
+import type { AppInfo } from './types.js';
+
+export const APP_INFO: AppInfo = {
+  name: 'Seva',
+  tagline: 'Senior Elderly Voice Assistant',
+  version: '0.1.0',
+  supportedLanguages: ['en', 'hi', 'mr'],
+};
+
+export function getAppInfo(): AppInfo {
+  return APP_INFO;
+}
