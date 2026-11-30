@@ -43,7 +43,7 @@ Working on **T2.1 / Phase T2** (Signal catalogue and Pause & Check engine).
 | T1.3 | Voice layer with typing fallback | T1.1 | DONE | T1.3: Voice recognition wrapper, speak synthesis, and typing fallback | Web Speech recognition wrapper with interim display, patient timeout, slow speak(), capability detection & typing fallback |
 | T1.4 | Conversation view and confirm step | T1.3 | DONE | T1.4: Conversation view with speech readout, say again, and confirmation step | Large-text conversation card, spoken audio readout, Say again / Stop controls, two-button confirm dialog |
 | T1.5 | Rule-based intent router | T1.4 | DONE | T1.5: Rule-based multilingual intent router with kind re-prompt | Pure function router in shared/ for en/hi/mr/hinglish, intent tests, and kind re-prompts |
-| T2.1 | Signal catalogue (data-driven, multilingual) | T1.5 | TODO | | |
+| T2.1 | Signal catalogue (data-driven, multilingual) | T1.5 | DOING | | In progress |
 | T2.2 | URL analyser | T2.1 | TODO | | |
 | T2.3 | Scorer, verdicts, highlighted spans | T2.2 | TODO | | |
 | T2.4 | Result UI with highlighted phrases and "why" | T2.3 | TODO | | |

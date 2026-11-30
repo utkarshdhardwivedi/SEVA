@@ -2,13 +2,18 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   getStrings,
   routeIntent,
+  checkScam,
   type SupportedLanguage,
   type ThemeMode,
+  type ScamCheckResult,
 } from '@seva/shared';
 import { vibrateClick, vibrateAlert } from './utils/vibrate.js';
 import { SevaVoiceRecognizer, isSpeechRecognitionSupported } from './voice/speechRecognition.js';
 import { speak, stopSpeaking } from './voice/speechSynthesis.js';
 import { ConversationView, type ConversationTurn } from './components/ConversationView.js';
+import { ResultView } from './components/ResultView.js';
+import { PauseScreen } from './components/PauseScreen.js';
+import { DemoSheet, type DemoScenario } from './components/DemoSheet.js';
 import './App.css';
 
 export default function App(): React.JSX.Element {
@@ -24,11 +29,17 @@ export default function App(): React.JSX.Element {
 
   const [isListening, setIsListening] = useState<boolean>(false);
   const [isTypeModalOpen, setIsTypeModalOpen] = useState<boolean>(false);
+  const [isDemoSheetOpen, setIsDemoSheetOpen] = useState<boolean>(false);
+  const [isPauseScreenOpen, setIsPauseScreenOpen] = useState<boolean>(false);
+
   const [typedMessage, setTypedMessage] = useState<string>('');
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [interimText, setInterimText] = useState<string>('');
   const [callAlert, setCallAlert] = useState<string | null>(null);
+
   const [activeTurn, setActiveTurn] = useState<ConversationTurn | null>(null);
+  const [activeResult, setActiveResult] = useState<ScamCheckResult | null>(null);
+  const [inspectedText, setInspectedText] = useState<string>('');
 
   const recognizerRef = useRef<SevaVoiceRecognizer | null>(null);
   const t = getStrings(lang);
@@ -122,16 +133,22 @@ export default function App(): React.JSX.Element {
       return;
     }
 
+    if (match.intent === 'check_scam') {
+      const result = checkScam(text, lang);
+      setInspectedText(text);
+      setActiveResult(result);
+      setActiveTurn(null);
+
+      // Auto-open Pause Screen for severe scam detection
+      if (result.shouldShowPauseScreen) {
+        setIsPauseScreenOpen(true);
+      }
+      return;
+    }
+
     let reply = '';
     if (match.intent === 'unknown') {
       reply = match.kindReprompt || t.listeningHint;
-    } else if (match.intent === 'check_scam') {
-      reply =
-        lang === 'hi'
-          ? 'संदेश मिला। मैं इसकी सुरक्षा और धोखाधड़ी के संकेतों की जांच कर रहा हूँ...'
-          : lang === 'mr'
-          ? 'संदेश मिळाला. मी सुरक्षिततेच्या बाबींची तपासणी करत आहे...'
-          : 'Message received. Checking for scam and security red flags...';
     } else if (match.intent === 'explain_doc') {
       reply =
         lang === 'hi'
@@ -156,7 +173,21 @@ export default function App(): React.JSX.Element {
       isConfirmationNeeded: false,
     };
 
+    setActiveResult(null);
     setActiveTurn(newTurn);
+  };
+
+  const handleSelectDemo = (scenario: DemoScenario) => {
+    setIsDemoSheetOpen(false);
+    setLang(scenario.lang);
+    setInspectedText(scenario.messageText);
+    const result = checkScam(scenario.messageText, scenario.lang);
+    setActiveResult(result);
+    setActiveTurn(null);
+
+    if (result.shouldShowPauseScreen) {
+      setIsPauseScreenOpen(true);
+    }
   };
 
   const handleCallPerson = () => {
@@ -181,6 +212,19 @@ export default function App(): React.JSX.Element {
         </div>
 
         <div className="header-actions">
+          {/* Try a Demo Evaluator Button */}
+          <button
+            type="button"
+            className="demo-header-trigger"
+            onClick={() => {
+              vibrateClick();
+              setIsDemoSheetOpen(true);
+            }}
+            aria-label="Open Demo Scenarios"
+          >
+            ⚡ {t.tryDemo}
+          </button>
+
           {/* Language Switcher */}
           <div className="lang-switcher" role="group" aria-label="Language selection">
             <button
@@ -223,14 +267,25 @@ export default function App(): React.JSX.Element {
 
       {/* Main Home Screen Body */}
       <main className="seva-home-main" role="main">
-        {/* If Active Turn, render ConversationView */}
-        {activeTurn ? (
+        {/* Render ResultView if active */}
+        {activeResult ? (
+          <ResultView
+            result={activeResult}
+            originalText={inspectedText}
+            lang={lang}
+            onOpenPauseScreen={() => setIsPauseScreenOpen(true)}
+            onCallPerson={handleCallPerson}
+            onClose={() => setActiveResult(null)}
+          />
+        ) : activeTurn ? (
+          /* Render ConversationView if active */
           <ConversationView
             turn={activeTurn}
             lang={lang}
             onClose={() => setActiveTurn(null)}
           />
         ) : (
+          /* Home Screen Default View */
           <>
             {/* Active Status Announcement */}
             {(statusMessage || interimText) && (
@@ -261,7 +316,7 @@ export default function App(): React.JSX.Element {
               </div>
             )}
 
-            {/* Giant Mic Button Section (Takes at least half of the viewport height) */}
+            {/* Giant Mic Button Section */}
             <section className="mic-wrapper" aria-label="Microphone button">
               <button
                 type="button"
@@ -366,6 +421,24 @@ export default function App(): React.JSX.Element {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Try a Demo Sheet */}
+      {isDemoSheetOpen && (
+        <DemoSheet
+          onSelectScenario={handleSelectDemo}
+          onClose={() => setIsDemoSheetOpen(false)}
+        />
+      )}
+
+      {/* Signature Pause Screen */}
+      {isPauseScreenOpen && (
+        <PauseScreen
+          lang={lang}
+          contactName="Sunita (Daughter)"
+          contactPhone="+91 98765 43210"
+          onClose={() => setIsPauseScreenOpen(false)}
+        />
       )}
 
       {/* Trust & Privacy Badge */}

@@ -1,6 +1,9 @@
 export * from './types.js';
 export * from './i18n.js';
 export * from './intentRouter.js';
+export * from './signals.js';
+export * from './urlAnalyser.js';
+export * from './scamEngine.js';
 
 import type { AppInfo } from './types.js';
 
