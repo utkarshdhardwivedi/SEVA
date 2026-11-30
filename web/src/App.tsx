@@ -1,78 +1,257 @@
-import React, { useState } from 'react';
-import { getAppInfo, type SupportedLanguage, type ThemeMode } from '@seva/shared';
+import React, { useState, useEffect } from 'react';
+import {
+  getStrings,
+  type SupportedLanguage,
+  type ThemeMode,
+} from '@seva/shared';
 import './App.css';
 
 export default function App(): React.JSX.Element {
-  const [lang] = useState<SupportedLanguage>('en');
-  const [theme, setTheme] = useState<ThemeMode>('dark');
-  const appInfo = getAppInfo();
+  const [lang, setLang] = useState<SupportedLanguage>(() => {
+    const saved = localStorage.getItem('seva_lang') as SupportedLanguage;
+    return saved === 'en' || saved === 'hi' || saved === 'mr' ? saved : 'hi';
+  });
 
-  const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-    if (nextTheme === 'light') {
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    const saved = localStorage.getItem('seva_theme') as ThemeMode;
+    return saved === 'light' ? 'light' : 'dark';
+  });
+
+  const [isListening, setIsListening] = useState<boolean>(false);
+  const [isTypeModalOpen, setIsTypeModalOpen] = useState<boolean>(false);
+  const [typedMessage, setTypedMessage] = useState<string>('');
+  const [statusMessage, setStatusMessage] = useState<string>('');
+  const [callAlert, setCallAlert] = useState<string | null>(null);
+
+  const t = getStrings(lang);
+
+  useEffect(() => {
+    localStorage.setItem('seva_lang', lang);
+  }, [lang]);
+
+  useEffect(() => {
+    localStorage.setItem('seva_theme', theme);
+    if (theme === 'light') {
       document.body.classList.add('theme-light');
     } else {
       document.body.classList.remove('theme-light');
     }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  const handleMicClick = () => {
+    if (isListening) {
+      setIsListening(false);
+      setStatusMessage('');
+      return;
+    }
+
+    setIsListening(true);
+    setStatusMessage(t.listening);
+
+    // Simulate voice listening cycle if speech recognition is not triggered directly yet
+    setTimeout(() => {
+      setIsListening(false);
+      setStatusMessage(
+        lang === 'hi'
+          ? 'आवाज़ सुनी गई! जांच शुरू हो रही है...'
+          : lang === 'mr'
+          ? 'आवाज ऐकला! तपासणी सुरू होत आहे...'
+          : 'Voice heard! Checking your message...',
+      );
+    }, 3000);
+  };
+
+  const handleCallPerson = () => {
+    const callText =
+      lang === 'hi'
+        ? `सुनीता (बेटी) को कॉल किया जा रहा है... (+91 98765 43210)`
+        : lang === 'mr'
+        ? `सुनीता (मुलगी) ला कॉल करत आहे... (+91 98765 43210)`
+        : `Calling Sunita (Daughter)... (+91 98765 43210)`;
+    setCallAlert(callText);
   };
 
   return (
-    <div className={`seva-container theme-${theme}`}>
-      <header className="seva-header">
+    <div className={`seva-shell theme-${theme}`}>
+      {/* Top Header */}
+      <header className="seva-header" role="banner">
         <div className="seva-brand">
-          <h1 className="seva-title">{appInfo.name}</h1>
-          <p className="seva-tagline">{appInfo.tagline}</p>
+          <h1 className="seva-title">{t.appName}</h1>
+          <p className="seva-tagline">{t.tagline}</p>
         </div>
-        <div className="header-controls">
-          <button 
+
+        <div className="header-actions">
+          {/* Language Switcher */}
+          <div className="lang-switcher" role="group" aria-label="Language selection">
+            <button
+              type="button"
+              className={`lang-btn ${lang === 'hi' ? 'active' : ''}`}
+              onClick={() => setLang('hi')}
+              aria-pressed={lang === 'hi'}
+            >
+              हिं
+            </button>
+            <button
+              type="button"
+              className={`lang-btn ${lang === 'en' ? 'active' : ''}`}
+              onClick={() => setLang('en')}
+              aria-pressed={lang === 'en'}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              className={`lang-btn ${lang === 'mr' ? 'active' : ''}`}
+              onClick={() => setLang('mr')}
+              aria-pressed={lang === 'mr'}
+            >
+              मरा
+            </button>
+          </div>
+
+          {/* High Contrast / Light Theme Toggle */}
+          <button
             type="button"
-            className="theme-toggle-btn"
+            className="theme-toggle"
             onClick={toggleTheme}
-            aria-label="Toggle High Contrast or Light Theme"
+            aria-label="Toggle Yellow on Black or Light Theme"
           >
-            {theme === 'dark' ? '☀️ Light' : '🌙 Yellow/Black'}
+            {theme === 'dark' ? t.themeToggleDark : t.themeToggleLight}
           </button>
         </div>
       </header>
 
-      <main className="seva-main">
-        {/* Giant Mic Button */}
-        <section className="mic-section" aria-label="Voice input">
-          <button 
-            type="button" 
-            className="giant-mic-btn"
-            aria-label="Tap to speak with Seva"
-            onClick={() => alert('Mic tapped')}
+      {/* Main Home Screen Body */}
+      <main className="seva-home-main" role="main">
+        {/* Active Status Announcement */}
+        {statusMessage && (
+          <div className="status-announcer" role="status" aria-live="polite">
+            <span className="status-dot"></span>
+            <span>{statusMessage}</span>
+          </div>
+        )}
+
+        {/* Call Feedback Banner */}
+        {callAlert && (
+          <div className="call-banner" role="alert">
+            <div className="call-banner-content">
+              <span className="call-icon">📞</span>
+              <p>{callAlert}</p>
+            </div>
+            <button
+              type="button"
+              className="banner-close-btn"
+              onClick={() => setCallAlert(null)}
+              aria-label="Close notification"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
+        {/* Giant Mic Button Section (Takes at least half of the viewport height) */}
+        <section className="mic-wrapper" aria-label="Microphone button">
+          <button
+            type="button"
+            className={`giant-mic-button ${isListening ? 'listening' : ''}`}
+            onClick={handleMicClick}
+            aria-label={isListening ? t.listening : t.tapToSpeak}
           >
-            <span className="mic-icon" aria-hidden="true">🎙️</span>
-            <span className="mic-label">Tap and Speak</span>
-            <span className="mic-subtext">बोलो / Speak</span>
+            <div className="mic-visual" aria-hidden="true">
+              <svg
+                className="mic-svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                width="110"
+                height="110"
+              >
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+              </svg>
+            </div>
+            <span className="mic-primary-label">
+              {isListening ? t.listening : t.tapToSpeak}
+            </span>
+            <span className="mic-hint-label">{t.tapToSpeakSub}</span>
           </button>
         </section>
 
-        {/* Action Row */}
-        <section className="action-row" aria-label="Alternative actions">
-          <button 
-            type="button" 
-            className="action-btn action-type"
-            onClick={() => alert('Type instead')}
+        {/* Action Row: Type Instead & Call My Person */}
+        <section className="bottom-action-grid" aria-label="Alternative options">
+          <button
+            type="button"
+            className="action-button type-button"
+            onClick={() => setIsTypeModalOpen(true)}
+            aria-label={t.typeInstead}
           >
-            <span aria-hidden="true">⌨️</span> Type instead
+            <span className="action-icon" aria-hidden="true">⌨️</span>
+            <span className="action-text">{t.typeInstead}</span>
           </button>
 
-          <button 
-            type="button" 
-            className="action-btn action-call"
-            onClick={() => alert('Call my person')}
+          <button
+            type="button"
+            className="action-button call-button"
+            onClick={handleCallPerson}
+            aria-label={`${t.callPerson}: ${t.callPersonSub}`}
           >
-            <span aria-hidden="true">📞</span> Call my person
+            <span className="action-icon" aria-hidden="true">📞</span>
+            <div className="call-labels">
+              <span className="action-text">{t.callPerson}</span>
+              <span className="action-sub">{t.callPersonSub}</span>
+            </div>
           </button>
         </section>
       </main>
 
-      <footer className="seva-footer">
-        <p>Language: {lang.toUpperCase()} • Offline Rule Engine Ready</p>
+      {/* Typing Modal / Sheet */}
+      {isTypeModalOpen && (
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="type-modal-title">
+          <div className="modal-card">
+            <h2 id="type-modal-title" className="modal-title">
+              {t.typeSheetTitle}
+            </h2>
+            <textarea
+              className="type-input"
+              rows={4}
+              placeholder={t.typePlaceholder}
+              value={typedMessage}
+              onChange={(e) => setTypedMessage(e.target.value)}
+              aria-label={t.typePlaceholder}
+            />
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="modal-btn submit-btn"
+                onClick={() => {
+                  if (typedMessage.trim()) {
+                    setStatusMessage(`Checking: "${typedMessage.slice(0, 30)}..."`);
+                    setIsTypeModalOpen(false);
+                    setTypedMessage('');
+                  }
+                }}
+              >
+                {t.checkButton}
+              </button>
+              <button
+                type="button"
+                className="modal-btn cancel-btn"
+                onClick={() => setIsTypeModalOpen(false)}
+              >
+                {t.closeButton}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Trust & Privacy Badge */}
+      <footer className="seva-footer" role="contentinfo">
+        <p className="privacy-badge">{t.offlineBadge}</p>
       </footer>
     </div>
   );

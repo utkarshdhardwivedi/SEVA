@@ -9,7 +9,7 @@ Status values: `TODO`, `DOING`, `DONE`, `BLOCKED`, `CUT`. Update this file in th
 **Team:** Utkarsh (manual track, coding-tool sessions) and partner (coding agent handoff)
 
 ## Next up
-Working on **T0.3** (Real home screen: giant mic, Type instead, Call my person).
+T0.1, T0.2, and T0.3 complete. Verification with Docker compose underway. Next: T0.4 (CI) or T0.5.
 
 ## Manual track (human only)
 
@@ -35,7 +35,7 @@ Working on **T0.3** (Real home screen: giant mic, Type instead, Call my person).
 |---|---|---|---|---|---|
 | T0.1 | Scaffold web, server, shared; `npm run check` | M0 | DONE | T0.1: Scaffold web, server, shared and npm run check | Workspaces configured, TypeScript strict, shared/server/web vitest tests pass |
 | T0.2 | Dockerfile, docker-compose.yml, `.env.example` | T0.1 | DONE | T0.2: Dockerfile, docker-compose.yml, and .env.example | Multi-stage Node 20 LTS build, port 3000, healthcheck, no env_file required |
-| T0.3 | Real home screen (giant mic, Type instead, Call my person) | T0.1 | TODO | | |
+| T0.3 | Real home screen (giant mic, Type instead, Call my person) | T0.1 | DONE | T0.3: Real home screen (giant mic, Type instead, Call my person) | Giant mic button (>50% height), Type instead sheet, Call my person, yellow-on-black theme + light option |
 | T0.4 | CI: build, start, curl `/` and `/health` | T0.2 | TODO | | Optional under 5h budget override |
 | T0.5 | README quickstart and "works without keys" table | T0.3 | TODO | | |
 | T1.1 | i18n en/hi/mr and language picker | T0.3 | TODO | | En/Hi complete, Mr best effort |
@@ -94,6 +94,7 @@ Working on **T0.3** (Real home screen: giant mic, Type instead, Call my person).
 | 2026-11-28 | Planning (Claude chat) | Created MASTER_PLAN.md, PROGRESS.md, AGENTS.md | Start M0, then T0.1 |
 | 2026-11-30 | Coding agent (Antigravity) | Cloned repo found, applied 5h budget overrides in Decisions log, completed T0.1 scaffolding web, server, shared with npm run check | T0.2, T0.3 |
 | 2026-11-30 | Coding agent (Antigravity) | Completed T0.2: Dockerfile (multi-stage), docker-compose.yml (port 3000, healthcheck), .env.example | T0.3 |
+| 2026-11-30 | Coding agent (Antigravity) | Completed T0.3: Real home screen with giant mic button, Type instead, Call my person, high contrast theme, i18n | T0.4/T0.5 |
 
 ## Known issues and blockers
 
