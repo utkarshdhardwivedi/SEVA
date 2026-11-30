@@ -1,5 +1,6 @@
 export * from './types.js';
 export * from './i18n.js';
+export * from './intentRouter.js';
 
 import type { AppInfo } from './types.js';
 

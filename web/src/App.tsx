@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   getStrings,
+  routeIntent,
   type SupportedLanguage,
   type ThemeMode,
 } from '@seva/shared';
@@ -114,18 +115,44 @@ export default function App(): React.JSX.Element {
   };
 
   const handleProcessInput = (text: string) => {
-    const defaultReply =
-      lang === 'hi'
-        ? 'संदेश प्राप्त हुआ। जांच करने के लिए कृपया प्रतीक्षा करें।'
-        : lang === 'mr'
-        ? 'संदेश मिळाला. कृपया तपासणीसाठी थांबा.'
-        : 'Message received. Checking details for you.';
+    const match = routeIntent(text, lang);
+
+    if (match.intent === 'call_person') {
+      handleCallPerson();
+      return;
+    }
+
+    let reply = '';
+    if (match.intent === 'unknown') {
+      reply = match.kindReprompt || t.listeningHint;
+    } else if (match.intent === 'check_scam') {
+      reply =
+        lang === 'hi'
+          ? 'संदेश मिला। मैं इसकी सुरक्षा और धोखाधड़ी के संकेतों की जांच कर रहा हूँ...'
+          : lang === 'mr'
+          ? 'संदेश मिळाला. मी सुरक्षिततेच्या बाबींची तपासणी करत आहे...'
+          : 'Message received. Checking for scam and security red flags...';
+    } else if (match.intent === 'explain_doc') {
+      reply =
+        lang === 'hi'
+          ? 'दस्तावेज़ की जांच कर रहा हूँ। बिल और अंतिम तिथि देख रहा हूँ...'
+          : lang === 'mr'
+          ? 'कागदपत्र तपासत आहे. बिल आणि देय तारीख शोधत आहे...'
+          : 'Reviewing this document. Checking amount due and deadlines...';
+    } else if (match.intent === 'remind') {
+      reply =
+        lang === 'hi'
+          ? 'रिमाइंडर का अनुरोध मिला। समय और काम की जांच कर रहा हूँ...'
+          : lang === 'mr'
+          ? 'आठवण करण्याची विनंती मिळाली. वेळ तपासत आहे...'
+          : 'Reminder request noted. Checking time and task details...';
+    }
 
     const newTurn: ConversationTurn = {
       id: `turn-${Date.now()}`,
       userText: text,
-      sevaReply: defaultReply,
-      spokenReply: defaultReply,
+      sevaReply: reply,
+      spokenReply: reply,
       isConfirmationNeeded: false,
     };
 
