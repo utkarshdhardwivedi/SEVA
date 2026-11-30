@@ -7,6 +7,7 @@ import {
 import { vibrateClick, vibrateAlert } from './utils/vibrate.js';
 import { SevaVoiceRecognizer, isSpeechRecognitionSupported } from './voice/speechRecognition.js';
 import { speak, stopSpeaking } from './voice/speechSynthesis.js';
+import { ConversationView, type ConversationTurn } from './components/ConversationView.js';
 import './App.css';
 
 export default function App(): React.JSX.Element {
@@ -26,6 +27,7 @@ export default function App(): React.JSX.Element {
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [interimText, setInterimText] = useState<string>('');
   const [callAlert, setCallAlert] = useState<string | null>(null);
+  const [activeTurn, setActiveTurn] = useState<ConversationTurn | null>(null);
 
   const recognizerRef = useRef<SevaVoiceRecognizer | null>(null);
   const t = getStrings(lang);
@@ -112,14 +114,22 @@ export default function App(): React.JSX.Element {
   };
 
   const handleProcessInput = (text: string) => {
-    setStatusMessage(`"${text}"`);
-    const spokenReply =
+    const defaultReply =
       lang === 'hi'
-        ? 'संदेश प्राप्त हुआ, जांच शुरू की जा रही है।'
+        ? 'संदेश प्राप्त हुआ। जांच करने के लिए कृपया प्रतीक्षा करें।'
         : lang === 'mr'
-        ? 'संदेश मिळाला, तपासणी सुरू करत आहे.'
-        : 'Message received, checking now.';
-    speak(spokenReply, lang);
+        ? 'संदेश मिळाला. कृपया तपासणीसाठी थांबा.'
+        : 'Message received. Checking details for you.';
+
+    const newTurn: ConversationTurn = {
+      id: `turn-${Date.now()}`,
+      userText: text,
+      sevaReply: defaultReply,
+      spokenReply: defaultReply,
+      isConfirmationNeeded: false,
+    };
+
+    setActiveTurn(newTurn);
   };
 
   const handleCallPerson = () => {
@@ -186,92 +196,103 @@ export default function App(): React.JSX.Element {
 
       {/* Main Home Screen Body */}
       <main className="seva-home-main" role="main">
-        {/* Active Status Announcement */}
-        {(statusMessage || interimText) && (
-          <div className="status-announcer" role="status" aria-live="polite">
-            <span className="status-dot"></span>
-            <span>{interimText || statusMessage}</span>
-          </div>
-        )}
+        {/* If Active Turn, render ConversationView */}
+        {activeTurn ? (
+          <ConversationView
+            turn={activeTurn}
+            lang={lang}
+            onClose={() => setActiveTurn(null)}
+          />
+        ) : (
+          <>
+            {/* Active Status Announcement */}
+            {(statusMessage || interimText) && (
+              <div className="status-announcer" role="status" aria-live="polite">
+                <span className="status-dot"></span>
+                <span>{interimText || statusMessage}</span>
+              </div>
+            )}
 
-        {/* Call Feedback Banner */}
-        {callAlert && (
-          <div className="call-banner" role="alert">
-            <div className="call-banner-content">
-              <span className="call-icon">📞</span>
-              <p>{callAlert}</p>
-            </div>
-            <button
-              type="button"
-              className="banner-close-btn"
-              onClick={() => {
-                setCallAlert(null);
-                stopSpeaking();
-              }}
-              aria-label="Close notification"
-            >
-              ✕
-            </button>
-          </div>
-        )}
+            {/* Call Feedback Banner */}
+            {callAlert && (
+              <div className="call-banner" role="alert">
+                <div className="call-banner-content">
+                  <span className="call-icon">📞</span>
+                  <p>{callAlert}</p>
+                </div>
+                <button
+                  type="button"
+                  className="banner-close-btn"
+                  onClick={() => {
+                    setCallAlert(null);
+                    stopSpeaking();
+                  }}
+                  aria-label="Close notification"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
 
-        {/* Giant Mic Button Section (Takes at least half of the viewport height) */}
-        <section className="mic-wrapper" aria-label="Microphone button">
-          <button
-            type="button"
-            className={`giant-mic-button ${isListening ? 'listening' : ''}`}
-            onClick={handleMicClick}
-            aria-label={isListening ? t.listening : t.tapToSpeak}
-          >
-            <div className="mic-visual" aria-hidden="true">
-              <svg
-                className="mic-svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                width="110"
-                height="110"
+            {/* Giant Mic Button Section (Takes at least half of the viewport height) */}
+            <section className="mic-wrapper" aria-label="Microphone button">
+              <button
+                type="button"
+                className={`giant-mic-button ${isListening ? 'listening' : ''}`}
+                onClick={handleMicClick}
+                aria-label={isListening ? t.listening : t.tapToSpeak}
               >
-                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
-                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
-              </svg>
-            </div>
-            <span className="mic-primary-label">
-              {isListening ? t.listening : t.tapToSpeak}
-            </span>
-            <span className="mic-hint-label">
-              {isListening ? (interimText || t.listeningHint) : t.tapToSpeakSub}
-            </span>
-          </button>
-        </section>
+                <div className="mic-visual" aria-hidden="true">
+                  <svg
+                    className="mic-svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    width="110"
+                    height="110"
+                  >
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+                    <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+                  </svg>
+                </div>
+                <span className="mic-primary-label">
+                  {isListening ? t.listening : t.tapToSpeak}
+                </span>
+                <span className="mic-hint-label">
+                  {isListening ? (interimText || t.listeningHint) : t.tapToSpeakSub}
+                </span>
+              </button>
+            </section>
 
-        {/* Action Row: Type Instead & Call My Person */}
-        <section className="bottom-action-grid" aria-label="Alternative options">
-          <button
-            type="button"
-            className="action-button type-button"
-            onClick={() => {
-              vibrateClick();
-              setIsTypeModalOpen(true);
-            }}
-            aria-label={t.typeInstead}
-          >
-            <span className="action-icon" aria-hidden="true">⌨️</span>
-            <span className="action-text">{t.typeInstead}</span>
-          </button>
+            {/* Action Row: Type Instead & Call My Person */}
+            <section className="bottom-action-grid" aria-label="Alternative options">
+              <button
+                type="button"
+                className="action-button type-button"
+                onClick={() => {
+                  vibrateClick();
+                  setIsTypeModalOpen(true);
+                }}
+                aria-label={t.typeInstead}
+              >
+                <span className="action-icon" aria-hidden="true">⌨️</span>
+                <span className="action-text">{t.typeInstead}</span>
+              </button>
 
-          <button
-            type="button"
-            className="action-button call-button"
-            onClick={handleCallPerson}
-            aria-label={`${t.callPerson}: ${t.callPersonSub}`}
-          >
-            <span className="action-icon" aria-hidden="true">📞</span>
-            <div className="call-labels">
-              <span className="action-text">{t.callPerson}</span>
-              <span className="action-sub">{t.callPersonSub}</span>
-            </div>
-          </button>
-        </section>
+              <button
+                type="button"
+                className="action-button call-button"
+                onClick={handleCallPerson}
+                aria-label={`${t.callPerson}: ${t.callPersonSub}`}
+              >
+                <span className="action-icon" aria-hidden="true">📞</span>
+                <div className="call-labels">
+                  <span className="action-text">{t.callPerson}</span>
+                  <span className="action-sub">{t.callPersonSub}</span>
+                </div>
+              </button>
+            </section>
+          </>
+        )}
       </main>
 
       {/* Typing Modal / Sheet */}
