@@ -4,6 +4,7 @@ import {
   type SupportedLanguage,
   type ThemeMode,
 } from '@seva/shared';
+import { vibrateClick, vibrateAlert } from './utils/vibrate.js';
 import './App.css';
 
 export default function App(): React.JSX.Element {
@@ -39,10 +40,12 @@ export default function App(): React.JSX.Element {
   }, [theme]);
 
   const toggleTheme = () => {
+    vibrateClick();
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   const handleMicClick = () => {
+    vibrateClick();
     if (isListening) {
       setIsListening(false);
       setStatusMessage('');
@@ -66,6 +69,7 @@ export default function App(): React.JSX.Element {
   };
 
   const handleCallPerson = () => {
+    vibrateAlert();
     const callText =
       lang === 'hi'
         ? `सुनीता (बेटी) को कॉल किया जा रहा है... (+91 98765 43210)`
