@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { getAppInfo, APP_INFO, getStrings } from './index.js';
+import { getAppInfo, APP_INFO, getStrings, formatVerdict, type SupportedLanguage } from './index.js';
 
-describe('shared module', () => {
+describe('shared module i18n', () => {
   it('returns valid app info', () => {
     const info = getAppInfo();
     expect(info.name).toBe('Seva');
@@ -9,17 +9,28 @@ describe('shared module', () => {
     expect(info).toEqual(APP_INFO);
   });
 
-  it('provides translations for en, hi, mr', () => {
-    const en = getStrings('en');
-    const hi = getStrings('hi');
-    const mr = getStrings('mr');
+  it('provides complete translations for en, hi, mr', () => {
+    const langs: SupportedLanguage[] = ['en', 'hi', 'mr'];
+    for (const lang of langs) {
+      const s = getStrings(lang);
+      expect(s.appName).toBeTruthy();
+      expect(s.tapToSpeak).toBeTruthy();
+      expect(s.pauseScreenTitle).toBeTruthy();
+      expect(s.verdictScamTitle).toBeTruthy();
+      expect(s.docTypeMedicine).toBeTruthy();
+      expect(s.medicineWarningFixed).toBeTruthy();
+    }
+  });
 
-    expect(en.tapToSpeak).toBe('Tap and Speak');
-    expect(hi.tapToSpeak).toBe('दबाएँ और बोलें');
-    expect(mr.tapToSpeak).toBe('दाबा आणि बोला');
+  it('formats verdicts correctly across languages', () => {
+    const enScam = formatVerdict('scam', 'en');
+    expect(enScam.title).toBe('Likely a scam');
+    expect(enScam.spoken.toLowerCase()).toContain('likely a scam');
 
-    expect(en.callPerson).toContain('Call');
-    expect(hi.callPerson).toContain('फोन');
-    expect(mr.callPerson).toContain('फोन');
+    const hiScam = formatVerdict('scam', 'hi');
+    expect(hiScam.title).toContain('धोखाधड़ी');
+
+    const mrSafe = formatVerdict('safe', 'mr');
+    expect(mrSafe.title).toBe('सुरक्षित दिसते');
   });
 });

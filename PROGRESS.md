@@ -9,7 +9,7 @@ Status values: `TODO`, `DOING`, `DONE`, `BLOCKED`, `CUT`. Update this file in th
 **Team:** Utkarsh (manual track, coding-tool sessions) and partner (coding agent handoff)
 
 ## Next up
-Working on **T1.1** (i18n en/hi/mr and language picker).
+Working on **T1.2 / T1.3** (Accessibility theme essentials and Voice layer with typing fallback).
 
 ## Manual track (human only)
 
@@ -38,7 +38,7 @@ Working on **T1.1** (i18n en/hi/mr and language picker).
 | T0.3 | Real home screen (giant mic, Type instead, Call my person) | T0.1 | DONE | T0.3: Real home screen (giant mic, Type instead, Call my person) | Giant mic button (>50% height), Type instead sheet, Call my person, yellow-on-black theme + light option |
 | T0.4 | CI: build, start, curl `/` and `/health` | T0.2 | CUT | | Skipped per 5h time budget override |
 | T0.5 | README quickstart and "works without keys" table | T0.3 | DONE | T0.5: README quickstart and works without keys table | Documented one-command quickstart, zero-key features table, and architecture |
-| T1.1 | i18n en/hi/mr and language picker | T0.3 | TODO | | En/Hi complete, Mr best effort |
+| T1.1 | i18n en/hi/mr and language picker | T0.3 | DONE | T1.1: Complete multilingual i18n for en, hi, mr and persisted language picker | Complete dictionaries for en/hi/mr covering home, verdicts, pause, docs, and reminders |
 | T1.2 | Accessibility theme (28px, 72px, contrast, vibration) | T0.3 | TODO | | Essentials only: 28px text, 72px buttons, yellow/black, light option |
 | T1.3 | Voice layer with typing fallback | T1.1 | TODO | | |
 | T1.4 | Conversation view and confirm step | T1.3 | TODO | | |
@@ -96,6 +96,7 @@ Working on **T1.1** (i18n en/hi/mr and language picker).
 | 2026-11-30 | Coding agent (Antigravity) | Completed T0.2: Dockerfile (multi-stage), docker-compose.yml (port 3000, healthcheck), .env.example | T0.3 |
 | 2026-11-30 | Coding agent (Antigravity) | Completed T0.3: Real home screen with giant mic button, Type instead, Call my person, high contrast theme, i18n | T0.4/T0.5 |
 | 2026-11-30 | Coding agent (Antigravity) | Confirmed data/ files (M1.1, M1.3, M1.4 DONE); Completed T0.5 (README quickstart & zero-key table); T0.4 CUT per time budget | T1.1 |
+| 2026-11-30 | Coding agent (Antigravity) | Completed T1.1: Complete multilingual i18n for en, hi, mr and persisted language picker | T1.2/T1.3 |
 
 ## Known issues and blockers
 
