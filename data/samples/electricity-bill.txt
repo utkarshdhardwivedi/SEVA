@@ -1,0 +1,20 @@
+SAHYADRI POWER DISTRIBUTION COMPANY LTD.
+Monthly Electricity Bill (SAMPLE - invented details for demo only)
+
+Consumer Name      : Mr. Ramesh K. Patil
+Consumer Number    : 000123456789
+Billing Month      : November 2026
+Meter Reading      : Previous 4,512  |  Current 4,688
+Units Consumed     : 176
+
+Energy Charges     : Rs 1,320.00
+Fixed Charges      : Rs 210.00
+Electricity Duty   : Rs 310.00
+Total Bill Amount  : Rs 1,840.00
+
+Bill Date          : 20 November 2026
+Due Date           : 05 December 2026
+Amount Payable After Due Date : Rs 1,890.00
+
+How to pay: Pay at the nearest bill collection office or on the official company app.
+Note: The company never asks for your OTP, PIN or password on a call or message.

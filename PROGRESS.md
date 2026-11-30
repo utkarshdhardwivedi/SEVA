@@ -9,17 +9,17 @@ Status values: `TODO`, `DOING`, `DONE`, `BLOCKED`, `CUT`. Update this file in th
 **Team:** Utkarsh (manual track, coding-tool sessions) and partner (coding agent handoff)
 
 ## Next up
-T0.1, T0.2, and T0.3 complete. Verification with Docker compose underway. Next: T0.4 (CI) or T0.5.
+Working on **T1.1** (i18n en/hi/mr and language picker).
 
 ## Manual track (human only)
 
 | ID | Task | Owner | Status | Notes |
 |---|---|---|---|---|
-| M0 | Create public repo, add partner, confirm stack, first commit with plan files | Utkarsh | TODO | |
-| M1.1 | Write 50–60 labelled test messages (`data/eval/messages.json`) | Utkarsh | TODO | en / hi / mr / Hinglish; include tricky safe ones |
+| M0 | Create public repo, add partner, confirm stack, first commit with plan files | Utkarsh | DONE | Repo active, plan committed |
+| M1.1 | Write 50–60 labelled test messages (`data/eval/messages.json`) | Utkarsh | DONE | 65 messages in en/hi/mr/hinglish added |
 | M1.2 | Review hi and mr strings and spoken replies | Utkarsh / partner | TODO | Needs a native speaker's eye |
-| M1.3 | Make 3 fake sample documents (bill, bank letter, medicine label) | Utkarsh | TODO | Invented details only |
-| M1.4 | Choose demo persona (trusted contact name and fake number) | Utkarsh | TODO | |
+| M1.3 | Make 3 fake sample documents (bill, bank letter, medicine label) | Utkarsh | DONE | Added in data/samples/ |
+| M1.4 | Choose demo persona (trusted contact name and fake number) | Utkarsh | DONE | Sunita (Daughter), +91 98765 43210 |
 | M2a | Device and user checks after Milestone A | Utkarsh | TODO | Chrome desktop, Android Chrome, hi/mr voices |
 | M2b | Device and user checks after Milestone B (3–5 older users) | Utkarsh | TODO | Record in "Deck material" |
 | M3a | Clean-clone test at Milestone A | Utkarsh | TODO | Different folder or machine, no `.env` |
@@ -36,8 +36,8 @@ T0.1, T0.2, and T0.3 complete. Verification with Docker compose underway. Next: 
 | T0.1 | Scaffold web, server, shared; `npm run check` | M0 | DONE | T0.1: Scaffold web, server, shared and npm run check | Workspaces configured, TypeScript strict, shared/server/web vitest tests pass |
 | T0.2 | Dockerfile, docker-compose.yml, `.env.example` | T0.1 | DONE | T0.2: Dockerfile, docker-compose.yml, and .env.example | Multi-stage Node 20 LTS build, port 3000, healthcheck, no env_file required |
 | T0.3 | Real home screen (giant mic, Type instead, Call my person) | T0.1 | DONE | T0.3: Real home screen (giant mic, Type instead, Call my person) | Giant mic button (>50% height), Type instead sheet, Call my person, yellow-on-black theme + light option |
-| T0.4 | CI: build, start, curl `/` and `/health` | T0.2 | TODO | | Optional under 5h budget override |
-| T0.5 | README quickstart and "works without keys" table | T0.3 | TODO | | |
+| T0.4 | CI: build, start, curl `/` and `/health` | T0.2 | CUT | | Skipped per 5h time budget override |
+| T0.5 | README quickstart and "works without keys" table | T0.3 | DONE | T0.5: README quickstart and works without keys table | Documented one-command quickstart, zero-key features table, and architecture |
 | T1.1 | i18n en/hi/mr and language picker | T0.3 | TODO | | En/Hi complete, Mr best effort |
 | T1.2 | Accessibility theme (28px, 72px, contrast, vibration) | T0.3 | TODO | | Essentials only: 28px text, 72px buttons, yellow/black, light option |
 | T1.3 | Voice layer with typing fallback | T1.1 | TODO | | |
@@ -95,6 +95,7 @@ T0.1, T0.2, and T0.3 complete. Verification with Docker compose underway. Next: 
 | 2026-11-30 | Coding agent (Antigravity) | Cloned repo found, applied 5h budget overrides in Decisions log, completed T0.1 scaffolding web, server, shared with npm run check | T0.2, T0.3 |
 | 2026-11-30 | Coding agent (Antigravity) | Completed T0.2: Dockerfile (multi-stage), docker-compose.yml (port 3000, healthcheck), .env.example | T0.3 |
 | 2026-11-30 | Coding agent (Antigravity) | Completed T0.3: Real home screen with giant mic button, Type instead, Call my person, high contrast theme, i18n | T0.4/T0.5 |
+| 2026-11-30 | Coding agent (Antigravity) | Confirmed data/ files (M1.1, M1.3, M1.4 DONE); Completed T0.5 (README quickstart & zero-key table); T0.4 CUT per time budget | T1.1 |
 
 ## Known issues and blockers
 

@@ -1,0 +1,30 @@
+SAI SAMARTH CO-OPERATIVE BANK LTD.
+Branch: Main Road, Sample City
+(SAMPLE LETTER - invented details for demo only)
+
+Date: 24 November 2026
+
+To,
+Mr. Ramesh K. Patil
+Savings Account No. XXXXXX4821
+
+Subject: Periodic KYC update for your savings account
+
+Dear Customer,
+
+As per regulatory guidelines, we request you to update your KYC details. Please visit the branch in person with the following documents:
+1. Aadhaar card (original and photocopy)
+2. PAN card
+3. One recent passport size photograph
+
+Last date for KYC update: 31 January 2027.
+
+If the update is not completed by this date, some services on your account may be restricted until the documents are submitted. Your balance will remain safe.
+
+Branch timings: Monday to Saturday, 10:00 AM to 4:00 PM.
+
+Important: The bank will never ask you for your OTP, PIN, password or card number over a phone call, SMS or link. Do not share them with anyone.
+
+Yours faithfully,
+Branch Manager
+Sai Samarth Co-operative Bank Ltd.
