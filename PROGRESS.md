@@ -9,7 +9,7 @@ Status values: `TODO`, `DOING`, `DONE`, `BLOCKED`, `CUT`. Update this file in th
 **Team:** Utkarsh (manual track, coding-tool sessions) and partner (coding agent handoff)
 
 ## Next up
-Working on **T1.3** (Voice layer with typing fallback).
+Working on **T1.4** (Conversation view and confirm step).
 
 ## Manual track (human only)
 
@@ -40,7 +40,7 @@ Working on **T1.3** (Voice layer with typing fallback).
 | T0.5 | README quickstart and "works without keys" table | T0.3 | DONE | T0.5: README quickstart and works without keys table | Documented one-command quickstart, zero-key features table, and architecture |
 | T1.1 | i18n en/hi/mr and language picker | T0.3 | DONE | T1.1: Complete multilingual i18n for en, hi, mr and persisted language picker | Complete dictionaries for en/hi/mr covering home, verdicts, pause, docs, and reminders |
 | T1.2 | Accessibility theme (28px, 72px, contrast, vibration) | T0.3 | DONE | T1.2: Accessibility theme essentials and tactile vibration feedback | High contrast theme, min 28px text, min 72px buttons, tactile vibration helper |
-| T1.3 | Voice layer with typing fallback | T1.1 | TODO | | |
+| T1.3 | Voice layer with typing fallback | T1.1 | DONE | T1.3: Voice recognition wrapper, speak synthesis, and typing fallback | Web Speech recognition wrapper with interim display, patient timeout, slow speak(), capability detection & typing fallback |
 | T1.4 | Conversation view and confirm step | T1.3 | TODO | | |
 | T1.5 | Rule-based intent router | T1.4 | TODO | | |
 | T2.1 | Signal catalogue (data-driven, multilingual) | T1.5 | TODO | | |
@@ -98,6 +98,7 @@ Working on **T1.3** (Voice layer with typing fallback).
 | 2026-11-30 | Coding agent (Antigravity) | Confirmed data/ files (M1.1, M1.3, M1.4 DONE); Completed T0.5 (README quickstart & zero-key table); T0.4 CUT per time budget | T1.1 |
 | 2026-11-30 | Coding agent (Antigravity) | Completed T1.1: Complete multilingual i18n for en, hi, mr and persisted language picker | T1.2/T1.3 |
 | 2026-11-30 | Coding agent (Antigravity) | Completed T1.2: Accessibility essentials, >=28px text, >=72px buttons, tactile vibration | T1.3 |
+| 2026-11-30 | Coding agent (Antigravity) | Completed T1.3: Voice recognition wrapper, patient silence timeout, speak() synthesis, typing fallback | T1.4 |
 
 ## Known issues and blockers
 

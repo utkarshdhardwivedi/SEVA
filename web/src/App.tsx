@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   getStrings,
   type SupportedLanguage,
   type ThemeMode,
 } from '@seva/shared';
 import { vibrateClick, vibrateAlert } from './utils/vibrate.js';
+import { SevaVoiceRecognizer, isSpeechRecognitionSupported } from './voice/speechRecognition.js';
+import { speak, stopSpeaking } from './voice/speechSynthesis.js';
 import './App.css';
 
 export default function App(): React.JSX.Element {
@@ -22,9 +24,19 @@ export default function App(): React.JSX.Element {
   const [isTypeModalOpen, setIsTypeModalOpen] = useState<boolean>(false);
   const [typedMessage, setTypedMessage] = useState<string>('');
   const [statusMessage, setStatusMessage] = useState<string>('');
+  const [interimText, setInterimText] = useState<string>('');
   const [callAlert, setCallAlert] = useState<string | null>(null);
 
+  const recognizerRef = useRef<SevaVoiceRecognizer | null>(null);
   const t = getStrings(lang);
+
+  useEffect(() => {
+    recognizerRef.current = new SevaVoiceRecognizer();
+    return () => {
+      recognizerRef.current?.stop();
+      stopSpeaking();
+    };
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('seva_lang', lang);
@@ -44,28 +56,70 @@ export default function App(): React.JSX.Element {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
+  const handleLanguageChange = (newLang: SupportedLanguage) => {
+    vibrateClick();
+    setLang(newLang);
+    stopSpeaking();
+  };
+
   const handleMicClick = () => {
     vibrateClick();
+
     if (isListening) {
+      recognizerRef.current?.stop();
       setIsListening(false);
+      setInterimText('');
       setStatusMessage('');
+      stopSpeaking();
+      return;
+    }
+
+    if (!isSpeechRecognitionSupported()) {
+      setStatusMessage(t.micDeniedDesc);
+      setIsTypeModalOpen(true);
       return;
     }
 
     setIsListening(true);
+    setInterimText('');
     setStatusMessage(t.listening);
 
-    // Simulate voice listening cycle if speech recognition is not triggered directly yet
-    setTimeout(() => {
+    const started = recognizerRef.current?.start({
+      lang,
+      onInterim: (text) => {
+        setInterimText(text);
+      },
+      onFinal: (finalText) => {
+        setIsListening(false);
+        setInterimText('');
+        handleProcessInput(finalText);
+      },
+      onError: () => {
+        setIsListening(false);
+        setInterimText('');
+        setStatusMessage(t.micDeniedDesc);
+      },
+      onEnd: () => {
+        setIsListening(false);
+      },
+    });
+
+    if (!started) {
       setIsListening(false);
-      setStatusMessage(
-        lang === 'hi'
-          ? 'आवाज़ सुनी गई! जांच शुरू हो रही है...'
-          : lang === 'mr'
-          ? 'आवाज ऐकला! तपासणी सुरू होत आहे...'
-          : 'Voice heard! Checking your message...',
-      );
-    }, 3000);
+      setStatusMessage(t.micDeniedDesc);
+      setIsTypeModalOpen(true);
+    }
+  };
+
+  const handleProcessInput = (text: string) => {
+    setStatusMessage(`"${text}"`);
+    const spokenReply =
+      lang === 'hi'
+        ? 'संदेश प्राप्त हुआ, जांच शुरू की जा रही है।'
+        : lang === 'mr'
+        ? 'संदेश मिळाला, तपासणी सुरू करत आहे.'
+        : 'Message received, checking now.';
+    speak(spokenReply, lang);
   };
 
   const handleCallPerson = () => {
@@ -77,6 +131,7 @@ export default function App(): React.JSX.Element {
         ? `सुनीता (मुलगी) ला कॉल करत आहे... (+91 98765 43210)`
         : `Calling Sunita (Daughter)... (+91 98765 43210)`;
     setCallAlert(callText);
+    speak(callText, lang);
   };
 
   return (
@@ -94,7 +149,7 @@ export default function App(): React.JSX.Element {
             <button
               type="button"
               className={`lang-btn ${lang === 'hi' ? 'active' : ''}`}
-              onClick={() => setLang('hi')}
+              onClick={() => handleLanguageChange('hi')}
               aria-pressed={lang === 'hi'}
             >
               हिं
@@ -102,7 +157,7 @@ export default function App(): React.JSX.Element {
             <button
               type="button"
               className={`lang-btn ${lang === 'en' ? 'active' : ''}`}
-              onClick={() => setLang('en')}
+              onClick={() => handleLanguageChange('en')}
               aria-pressed={lang === 'en'}
             >
               EN
@@ -110,7 +165,7 @@ export default function App(): React.JSX.Element {
             <button
               type="button"
               className={`lang-btn ${lang === 'mr' ? 'active' : ''}`}
-              onClick={() => setLang('mr')}
+              onClick={() => handleLanguageChange('mr')}
               aria-pressed={lang === 'mr'}
             >
               मरा
@@ -132,10 +187,10 @@ export default function App(): React.JSX.Element {
       {/* Main Home Screen Body */}
       <main className="seva-home-main" role="main">
         {/* Active Status Announcement */}
-        {statusMessage && (
+        {(statusMessage || interimText) && (
           <div className="status-announcer" role="status" aria-live="polite">
             <span className="status-dot"></span>
-            <span>{statusMessage}</span>
+            <span>{interimText || statusMessage}</span>
           </div>
         )}
 
@@ -149,7 +204,10 @@ export default function App(): React.JSX.Element {
             <button
               type="button"
               className="banner-close-btn"
-              onClick={() => setCallAlert(null)}
+              onClick={() => {
+                setCallAlert(null);
+                stopSpeaking();
+              }}
               aria-label="Close notification"
             >
               ✕
@@ -180,7 +238,9 @@ export default function App(): React.JSX.Element {
             <span className="mic-primary-label">
               {isListening ? t.listening : t.tapToSpeak}
             </span>
-            <span className="mic-hint-label">{t.tapToSpeakSub}</span>
+            <span className="mic-hint-label">
+              {isListening ? (interimText || t.listeningHint) : t.tapToSpeakSub}
+            </span>
           </button>
         </section>
 
@@ -189,7 +249,10 @@ export default function App(): React.JSX.Element {
           <button
             type="button"
             className="action-button type-button"
-            onClick={() => setIsTypeModalOpen(true)}
+            onClick={() => {
+              vibrateClick();
+              setIsTypeModalOpen(true);
+            }}
             aria-label={t.typeInstead}
           >
             <span className="action-icon" aria-hidden="true">⌨️</span>
@@ -232,8 +295,9 @@ export default function App(): React.JSX.Element {
                 type="button"
                 className="modal-btn submit-btn"
                 onClick={() => {
+                  vibrateClick();
                   if (typedMessage.trim()) {
-                    setStatusMessage(`Checking: "${typedMessage.slice(0, 30)}..."`);
+                    handleProcessInput(typedMessage.trim());
                     setIsTypeModalOpen(false);
                     setTypedMessage('');
                   }
@@ -244,7 +308,10 @@ export default function App(): React.JSX.Element {
               <button
                 type="button"
                 className="modal-btn cancel-btn"
-                onClick={() => setIsTypeModalOpen(false)}
+                onClick={() => {
+                  vibrateClick();
+                  setIsTypeModalOpen(false);
+                }}
               >
                 {t.closeButton}
               </button>
